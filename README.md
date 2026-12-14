@@ -21,6 +21,21 @@ CUPTI enables the creation of profiling and tracing tools that target CUDA appli
 - GPU with compute capability 2.0 or higher
 - Appropriate GPU drivers
 
+## CUDA 13 and Newer GPUs
+
+The samples build with CUDA 13 (the Makefiles pick architectures `sm_75` and newer, and `cuCtxCreate` goes through `COMPAT_cuCtxCreate` in `common/helper_cupti.h`). Some samples, however, are written against legacy CUPTI profiling interfaces: the Event API (`cupti_events.h`), the Metric API (`cupti_metrics.h`), the PC Sampling Activity API and the source/SASS level activity records. CUDA 13.0 removed all of them, and even with CUDA 12.x the Event and Metric API is not supported on GPUs with compute capability 7.5 and higher (Turing and later). The calls then return `CUPTI_ERROR_LEGACY_PROFILER_NOT_SUPPORTED`, and the samples print a short explanation and exit with code 2 (`EXIT_WAIVED`) instead of a bare error. If CUPTI reports a different error code for one of these interfaces, the sample fails with that error as before.
+
+| Sample | Legacy interface | Newer sample to use instead |
+| --- | --- | --- |
+| cupti_query | Event and Metric API | cupti_metric_properties |
+| callback_event, event_sampling, event_multi_gpu | Event API | range_profiling |
+| callback_metric | Metric API | range_profiling |
+| nvlink_bandwidth | Metric API (the NVLink topology part uses the Activity API) | range_profiling |
+| pc_sampling | PC Sampling Activity API | pc_sampling_continuous, pc_sampling_start_stop |
+| sass_source_map | source-level activity records | sass_metrics |
+
+`range_profiling` uses the Range Profiling API (`cupti_range_profiler.h`), which CUDA 13 recommends. The `autorange_profiling`, `userrange_profiling`, `callback_profiling`, `nested_range_profiling` and `concurrent_profiling` samples use the older Profiler API (`cupti_profiler_target.h`); CUDA 13.0 deprecates it but still ships it, so they keep working for now. To run the legacy samples unchanged, use a CUDA 12.x toolkit (and, for the Event and Metric API samples, a GPU with compute capability below 7.5).
+
 ## Installation
 
 To set up the required dependencies and environment for building the tutorials, run the included installation script:

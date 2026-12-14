@@ -76,6 +76,27 @@ do                                                                              
 } while (0)
 #endif
 
+// The legacy CUPTI profiling interfaces (Event API in cupti_events.h, Metric
+// API in cupti_metrics.h, the PC Sampling Activity API and the source/SASS level
+// activity records) were removed in CUDA 13.0, and the Event and Metric API is
+// not supported on GPUs with compute capability 7.5 and higher on earlier CUDA
+// releases either. Such calls return CUPTI_ERROR_LEGACY_PROFILER_NOT_SUPPORTED. Samples built on them print this
+// hint and exit with EXIT_WAIVED instead of a bare error code.
+#ifndef CUPTI_LEGACY_PROFILER_HINT
+#define CUPTI_LEGACY_PROFILER_HINT()                                                \
+do                                                                                  \
+{                                                                                   \
+    std::cerr << "This sample uses a legacy CUPTI profiling API (Event/Metric API, " \
+        "PC Sampling Activity API or source-level activity records).\n"             \
+        "CUDA 13.0 removed these interfaces; the Event/Metric API is also not "   \
+        "supported on GPUs with compute capability 7.5 and higher.\n"               \
+        "Use the newer samples instead: cupti_metric_properties (list metrics), "  \
+        "range_profiling (collect metrics), "                                      \
+        "pc_sampling_continuous, pc_sampling_start_stop (PC sampling), "           \
+        "sass_metrics (SASS-level metrics).\n\n";                                   \
+} while (0)
+#endif
+
 #ifndef CUPTI_API_CALL
 #define CUPTI_API_CALL(apiFunctionCall)                                             \
 do                                                                                  \
@@ -90,6 +111,11 @@ do                                                                              
         << #apiFunctionCall << " failed with error(" << _status << "): "            \
         << pErrorString << ".\n\n";                                                 \
                                                                                     \
+        if (_status == CUPTI_ERROR_LEGACY_PROFILER_NOT_SUPPORTED)                   \
+        {                                                                           \
+            CUPTI_LEGACY_PROFILER_HINT();                                           \
+            exit(EXIT_WAIVED);                                                      \
+        }                                                                           \
         exit(EXIT_FAILURE);                                                         \
     }                                                                               \
 } while (0)
@@ -111,6 +137,11 @@ do                                                                              
         << #apiFunctionCall << " failed with error(" << _status << "): "            \
         << pErrorString << ".\n\n";                                                 \
                                                                                     \
+        if (_status == CUPTI_ERROR_LEGACY_PROFILER_NOT_SUPPORTED)                   \
+        {                                                                           \
+            CUPTI_LEGACY_PROFILER_HINT();                                           \
+            exit(EXIT_WAIVED);                                                      \
+        }                                                                           \
         exit(EXIT_FAILURE);                                                         \
     }                                                                               \
 } while (0)

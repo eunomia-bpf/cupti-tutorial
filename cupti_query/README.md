@@ -6,6 +6,8 @@
 
 Before you can effectively profile a CUDA application, you need to know what performance metrics and events are available on your GPU. The CUPTI Query API provides a way to discover and explore the profiling capabilities of your NVIDIA GPU. This tutorial demonstrates how to use this API to list available domains, events, and metrics.
 
+> **CUDA 13 and Turing or newer GPUs:** this sample uses the legacy Event and Metric API, which CUPTI does not support on GPUs with compute capability 7.5 and higher and which CUDA 13.0 removed. There the first query fails with `CUPTI_ERROR_LEGACY_PROFILER_NOT_SUPPORTED`, and the sample prints an explanation and exits with code 2. To list the metrics of such a GPU, use the [cupti_metric_properties](../cupti_metric_properties/) sample, which uses the Profiler host API.
+
 ## What You'll Learn
 
 - How to query available event domains on a CUDA device
